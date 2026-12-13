@@ -11,7 +11,10 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
 APP_NAME="PadGrid"
-VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/PadGrid.app/Contents/Info.plist 2>/dev/null || echo 1.0)"
+# The version comes from PADGRID_VERSION when it is set (release builds),
+# then from the built app, then from the fallback.
+VERSION="${PADGRID_VERSION:-$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' build/PadGrid.app/Contents/Info.plist 2>/dev/null || echo 1.0)}"
+export PADGRID_VERSION="${VERSION}"
 
 ./build.sh
 

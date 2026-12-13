@@ -85,6 +85,10 @@ To make a release disk image:
 
 This writes `dist/PadGrid-<version>-arm64.dmg` and its SHA-256 checksum.
 
+Releases are built by GitHub Actions. Push a tag such as `v1.1` and the
+workflow builds the app and the disk image, then attaches both the image and
+its checksum to the release for that tag.
+
 ## Layout
 
 | Path | Contents |

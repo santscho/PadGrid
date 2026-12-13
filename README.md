@@ -10,8 +10,9 @@ cursor, so one click or one keystroke gets you to any app.
 
 ## Install
 
-Download `PadGrid-1.0-arm64.dmg` from the [latest release](https://github.com/santscho/PadGrid/releases/latest),
-open it, and drag **PadGrid** to **Applications**. The disk image also holds
+Download the disk image from the
+[latest release](https://github.com/santscho/PadGrid/releases/latest), open it,
+and drag **PadGrid** to **Applications**. The disk image also holds
 `Install.command`, which installs to `~/Applications` for you.
 
 The build is ad-hoc signed, not notarized by Apple. On first launch, open

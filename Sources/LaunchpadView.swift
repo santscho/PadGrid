@@ -68,6 +68,8 @@ final class LaunchpadView: NSView, NSSearchFieldDelegate {
     private var allItems: [AppItem] = []
     private var selectedCategoryID: UUID?
     private var openedFolderID: UUID?
+    /// The items on screen, in the order they are drawn.
+    private var visibleEntries: [GridEntry] = []
 
     private var preferencesSheet: PreferencesSheetController?
     private var folderEditor: FolderEditorController?
@@ -420,6 +422,7 @@ final class LaunchpadView: NSView, NSSearchFieldDelegate {
         }
 
         entries = appOrder.sorted(entries) { $0.id }
+        visibleEntries = entries
         gridView.setEntries(entries)
         gridView.highlight(0)
         categoryBar.configure(categories: categoryStore.categories, selectedCategoryID: selectedCategoryID)
@@ -742,6 +745,28 @@ final class LaunchpadView: NSView, NSSearchFieldDelegate {
 
     private func emptyContextMenu() -> NSMenu {
         let menu = NSMenu()
+        // Keeps the sort items disabled when the grid is empty.
+        menu.autoenablesItems = false
+
+        let ascending = NSMenuItem(
+            title: "Sort Ascending",
+            action: #selector(sortAscendingFromMenu),
+            keyEquivalent: ""
+        )
+        ascending.target = self
+        ascending.isEnabled = !visibleEntries.isEmpty
+        menu.addItem(ascending)
+
+        let descending = NSMenuItem(
+            title: "Sort Descending",
+            action: #selector(sortDescendingFromMenu),
+            keyEquivalent: ""
+        )
+        descending.target = self
+        descending.isEnabled = !visibleEntries.isEmpty
+        menu.addItem(descending)
+
+        menu.addItem(.separator())
 
         let newCategory = NSMenuItem(title: "New Category…", action: #selector(newCategoryFromMenu), keyEquivalent: "")
         newCategory.target = self
@@ -752,6 +777,45 @@ final class LaunchpadView: NSView, NSSearchFieldDelegate {
         menu.addItem(settings)
 
         return menu
+    }
+
+    // MARK: - Sorting
+
+    @objc private func sortAscendingFromMenu() {
+        sortEntries(ascending: true)
+    }
+
+    @objc private func sortDescendingFromMenu() {
+        sortEntries(ascending: false)
+    }
+
+    /// Sorts the items on screen by name and saves the new order. Folders stay
+    /// in front of the apps, as they are in the normal layout.
+    private func sortEntries(ascending: Bool) {
+        guard !visibleEntries.isEmpty else { return }
+
+        var folders: [GridEntry] = []
+        var apps: [GridEntry] = []
+        for entry in visibleEntries {
+            if case .folder = entry {
+                folders.append(entry)
+            } else {
+                apps.append(entry)
+            }
+        }
+
+        func byName(_ list: [GridEntry]) -> [GridEntry] {
+            list.sorted { lhs, rhs in
+                let result = lhs.title.localizedStandardCompare(rhs.title)
+                if result == .orderedSame { return lhs.id < rhs.id }
+                return ascending ? result == .orderedAscending : result == .orderedDescending
+            }
+        }
+
+        visibleEntries = byName(folders) + byName(apps)
+        appOrder.setOrder(visibleEntries)
+        gridView.setEntries(visibleEntries)
+        gridView.highlight(0)
     }
 
     @objc private func hideAppFromMenu(_ sender: NSMenuItem) {

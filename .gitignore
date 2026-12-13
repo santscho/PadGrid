@@ -1,0 +1,7 @@
+.DS_Store
+build/
+dist/
+.freebuff/
+
+# Local Finder aliases to the apps on this Mac. Not part of the build.
+Categories/
